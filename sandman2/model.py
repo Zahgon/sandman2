@@ -120,9 +120,7 @@ class Model(object):
         :param dict attributes: Dictionary of attributes to be updated
         :rtype: :class:`sandman2.model.Model`
         """
-        for attribute in attributes:
-            setattr(self, attribute, attributes[attribute])
-        return self
+        pass
 
     @classmethod
     def description(cls):

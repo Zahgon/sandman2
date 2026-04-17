@@ -71,13 +71,7 @@ class Service(MethodView):
 
         :param resource_id: The value of the resource's primary key
         """
-        resource = self._resource(resource_id)
-        error_message = is_valid_method(self.__model__, resource)
-        if error_message:
-            raise BadRequestException(error_message)
-        db.session().delete(resource)
-        db.session().commit()
-        return self._no_content_response()
+        pass
 
     @etag
     def get(self, resource_id=None):
@@ -117,16 +111,7 @@ class Service(MethodView):
         :returns: ``HTTP 404`` if the resource is not found
         :param resource_id: The value of the resource's primary key
         """
-        resource = self._resource(resource_id)
-        error_message = is_valid_method(self.__model__, resource)
-        if error_message:
-            raise BadRequestException(error_message)
-        if not request.json:
-            raise BadRequestException('No JSON data received')
-        resource.update(request.json)
-        db.session().merge(resource)
-        db.session().commit()
-        return jsonify(resource)
+        pass
 
     @validate_fields
     def post(self):
@@ -137,20 +122,7 @@ class Service(MethodView):
         :returns: ``HTTP 204`` if the resource already exists
         :returns: ``HTTP 400`` if the request is malformed or missing data
         """
-        resource = self.__model__.query.filter_by(**request.json).first()
-        if resource:
-            error_message = is_valid_method(self.__model__, resource)
-            if error_message:
-                raise BadRequestException(error_message)
-            return self._no_content_response()
-
-        resource = self.__model__(**request.json)  # pylint: disable=not-callable
-        error_message = is_valid_method(self.__model__, resource)
-        if error_message:
-            raise BadRequestException(error_message)
-        db.session().add(resource)
-        db.session().commit()
-        return self._created_response(resource)
+        pass
 
     def put(self, resource_id):
         """Return the JSON representation of a new resource created or updated
@@ -165,23 +137,7 @@ class Service(MethodView):
         :returns: ``HTTP 200`` if a resource is updated
         :returns: ``HTTP 400`` if the request is malformed or missing data
         """
-        resource = self.__model__.query.get(resource_id)
-        if resource:
-            error_message = is_valid_method(self.__model__, resource)
-            if error_message:
-                raise BadRequestException(error_message)
-            resource.update(request.json)
-            db.session().merge(resource)
-            db.session().commit()
-            return jsonify(resource)
-
-        resource = self.__model__(**request.json)  # pylint: disable=not-callable
-        error_message = is_valid_method(self.__model__, resource)
-        if error_message:
-            raise BadRequestException(error_message)
-        db.session().add(resource)
-        db.session().commit()
-        return self._created_response(resource)
+        pass
 
     def _meta(self):
         """Return a description of this resource as reported by the
@@ -251,9 +207,7 @@ class Service(MethodView):
 
         :returns: HTTP Response
         """
-        response = make_response()
-        response.status_code = 204
-        return response
+        pass
 
     @staticmethod
     def _created_response(resource):
@@ -261,6 +215,4 @@ class Service(MethodView):
 
         :returns: HTTP Response
         """
-        response = jsonify(resource)
-        response.status_code = 201
-        return response
+        pass

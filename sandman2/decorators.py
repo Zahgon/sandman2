@@ -15,24 +15,7 @@ def etag(func):
     def wrapped(*args, **kwargs):
         """Call the view function and generate an ETag value, checking the
         headers to determine what response to send."""
-        # only for HEAD and GET requests
-        assert request.method in ['HEAD', 'GET'],\
-            '@etag is only supported for GET requests'
-        response = func(*args, **kwargs)
-        response = make_response(response)
-        etag_value = '"' + hashlib.md5(response.get_data()).hexdigest() + '"'
-        response.headers['ETag'] = etag_value
-        if_match = request.headers.get('If-Match')
-        if_none_match = request.headers.get('If-None-Match')
-        if if_match:
-            etag_list = [tag.strip() for tag in if_match.split(',')]
-            if etag_value not in etag_list and '*' not in etag_list:
-                response = precondition_failed()
-        elif if_none_match:
-            etag_list = [tag.strip() for tag in if_none_match.split(',')]
-            if etag_value in etag_list or '*' in etag_list:
-                response = not_modified()
-        return response
+        pass
     return wrapped
 
 
@@ -57,17 +40,5 @@ def validate_fields(func):
     @functools.wraps(func)
     def decorated(instance, *args, **kwargs):
         """The decorator function."""
-        data = request.get_json(force=True, silent=True)
-        if not data:
-            raise BadRequestException('No data received from request')
-        for key in data:
-            if key not in (
-                    instance.__model__.required() +
-                    instance.__model__.optional()):
-                raise BadRequestException('Unknown field [{}]'.format(key))
-        missing = set(instance.__model__.required()) - set(data)
-        if missing:
-            message = 'The following required fields are missing: ' + ', '.join(missing)
-            raise BadRequestException(message)
-        return func(instance, *args, **kwargs)
+        pass
     return decorated

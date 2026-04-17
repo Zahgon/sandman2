@@ -62,12 +62,7 @@ def get_app(
     @app.route('/')
     def index():
         """Return a list of routes to the registered classes."""
-        routes = {}
-        for cls in app.classes:
-            routes[cls.__model__.__name__] = '{}{{/{}}}'.format(
-                cls.__model__.__url__,
-                cls.__model__.primary_key())
-        return jsonify(routes)
+        pass
     return app
 
 
@@ -87,9 +82,7 @@ def _register_error_handlers(app):
     def handle_application_error(error):  # pylint:disable=unused-variable
         """Handler used to send JSON error messages rather than default HTML
         ones."""
-        response = jsonify(error.to_dict())
-        response.status_code = error.code
-        return response
+        pass
 
 
 def register_service(cls, primary_key_type):
