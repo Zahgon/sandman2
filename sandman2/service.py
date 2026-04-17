@@ -22,11 +22,7 @@ def add_link_headers(response, links):
     :param dict links: Dictionary of links to be added
     :rtype :class:`flask.Response` :
     """
-    link_string = '<{}>; rel=self'.format(links['self'])
-    for link in links.values():
-        link_string += ', <{}>; rel=related'.format(link)
-    response.headers['Link'] = link_string
-    return response
+    pass
 
 
 def jsonify(resource):
@@ -35,22 +31,16 @@ def jsonify(resource):
 
     :param resource: The resource to act as the basis of the response
     """
-
-    response = flask.jsonify(resource.to_dict())
-    response = add_link_headers(response, resource.links())
-    return response
+    pass
 
 
 def is_valid_method(model, resource=None):
     """Return the error message to be sent to the client if the current
     request passes fails any user-defined validation."""
-    validation_function_name = 'is_valid_{}'.format(
-        request.method.lower())
-    if hasattr(model, validation_function_name):
-        return getattr(model, validation_function_name)(request, resource)
+    pass
+
 
 class Service(MethodView):
-
     """The *Service* class is a generic extension of Flask's *MethodView*,
     providing default RESTful functionality for a given ORM resource.
 
@@ -64,7 +54,7 @@ class Service(MethodView):
 
     #: The string used to describe the elements when a collection is
     #: returned.
-    __json_collection_name__ = 'resources'
+    __json_collection_name__ = "resources"
 
     def delete(self, resource_id):
         """Return an HTTP response object resulting from a HTTP DELETE call.
@@ -82,26 +72,7 @@ class Service(MethodView):
 
         :param resource_id: The value of the resource's primary key
         """
-        if request.path.endswith('meta'):
-            return self._meta()
-
-        if resource_id is None:
-            error_message = is_valid_method(self.__model__)
-            if error_message:
-                raise BadRequestException(error_message)
-
-            if 'export' in request.args: 
-                return self._export(self._all_resources())
-
-            return flask.jsonify({
-                self.__json_collection_name__: self._all_resources()
-                })
-        else:
-            resource = self._resource(resource_id)
-            error_message = is_valid_method(self.__model__, resource)
-            if error_message:
-                raise BadRequestException(error_message)
-            return jsonify(resource)
+        pass
 
     def patch(self, resource_id):
         """Return an HTTP response object resulting from an HTTP PATCH call.
@@ -142,7 +113,7 @@ class Service(MethodView):
     def _meta(self):
         """Return a description of this resource as reported by the
         database."""
-        return flask.jsonify(self.__model__.description())
+        pass
 
     def _resource(self, resource_id):
         """Return the ``sandman2.model.Model`` instance with the given
@@ -150,10 +121,7 @@ class Service(MethodView):
 
         :rtype: :class:`sandman2.model.Model`
         """
-        resource = self.__model__.query.get(resource_id)
-        if not resource:
-            raise NotFoundException()
-        return resource
+        pass
 
     def _all_resources(self):
         """Return the complete collection of resources as a list of
@@ -161,45 +129,14 @@ class Service(MethodView):
 
         :rtype: :class:`sandman2.model.Model`
         """
-        queryset = self.__model__.query
-        args = {k: v for (k, v) in request.args.items() if k not in ('page', 'export')}
-        limit = None
-        if args:
-            filters = []
-            order = []
-            for key, value in args.items():
-                if value.startswith('%'):
-                    filters.append(getattr(self.__model__, key).like(str(value), escape='/'))
-                elif key == 'sort':
-                    direction = desc if value.startswith('-') else asc
-                    order.append(direction(getattr(self.__model__, value.lstrip('-'))))
-                elif key == 'limit':
-                    limit = int(value)
-                elif hasattr(self.__model__, key):
-                    filters.append(getattr(self.__model__, key) == value)
-                else:
-                    raise BadRequestException('Invalid field [{}]'.format(key))
-            queryset = queryset.filter(*filters).order_by(*order)
-        if 'page' in request.args:
-            resources = queryset.paginate(page=int(request.args['page']), per_page=limit).items
-        else:
-            queryset = queryset.limit(limit)
-            resources = queryset.all()
-        return [r.to_dict() for r in resources]
+        pass
 
     def _export(self, collection):
         """Return a CSV of the resources in *collection*.
 
         :param list collection: A list of resources represented by dicts
         """
-        fieldnames = collection[0].keys()
-        faux_csv = ','.join(fieldnames) + '\r\n'
-        for resource in collection:
-            faux_csv += ','.join((str(x) for x in resource.values())) + '\r\n'
-        response = make_response(faux_csv)
-        response.mimetype = 'text/csv'
-        return response
-
+        pass
 
     @staticmethod
     def _no_content_response():
